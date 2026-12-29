@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lampo</title>
+<meta name="description" content="Una domanda, 15 secondi, le tue lettere. Il più veloce si libera delle carte.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#161618">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lampo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script src="installa.js"></script>
+</head>
+<body>
+
+<main id="home" class="screen">
+  <header class="bar">
+    <button class="round" id="help" aria-label="Come si gioca">?</button>
+    <button class="round" id="sound" aria-label="Suoni" aria-pressed="true"></button>
+  </header>
+  <h1 class="sticker logo" id="logo"></h1>
+  <div id="decks" aria-label="Sezioni"></div>
+  <div id="dots" aria-hidden="true"></div>
+  <div id="sides" role="group" aria-label="Da quanti lati si legge la domanda">
+    <button data-n="2">2 lati</button><button data-n="4">4 lati</button>
+  </div>
+  <button class="cta" id="start">Inizia partita</button>
+  <button class="link" id="install-open" hidden>Installa sul telefono</button>
+</main>
+
+<main id="game" class="screen" hidden>
+  <header class="bar">
+    <span></span><b id="deck-name"></b>
+    <button class="round clear" id="quit" aria-label="Esci dalla partita">
+      <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+  </header>
+  <div id="count" aria-live="assertive"></div>
+  <article id="card">
+    <div class="half flip" aria-hidden="true"><p></p></div>
+    <div id="timer" role="timer"><span></span></div>
+    <div class="half"><p></p></div>
+    <div class="half side left" aria-hidden="true"><p></p></div>
+    <div class="half side right" aria-hidden="true"><p></p></div>
+  </article>
+  <button class="cta" id="next">Avanti</button>
+  <button id="big-next" aria-label="Avanti">
+    <span class="flip" aria-hidden="true">Avanti</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+    <span>Avanti</span>
+  </button>
+</main>
+
+<dialog id="help-box">
+  <h2>Come si gioca</h2>
+  <ol>
+    <li>Distribuite le carte con le lettere e mettete il telefono al centro.</li>
+    <li>Appare una domanda: avete 15 secondi.</li>
+    <li>I primi 3 a dire una parola che inizia con una delle proprie lettere scartano quella carta.</li>
+    <li>Chi finisce le carte per primo vince.</li>
+  </ol>
+  <button class="cta" data-close>Ho capito</button>
+</dialog>
+
+<dialog id="install-box">
+  <img src="icons/icon-192.png" alt="" width="84" height="84">
+  <h2>Installa il gioco</h2>
+  <div id="how"></div>
+  <button class="cta" id="install-now" hidden>Installa ora</button>
+  <button class="link" data-close>Gioca senza installare</button>
+</dialog>
+
+<script src="domande.js"></script>
+<script src="gioco.js"></script>
+</body>
+</html>
