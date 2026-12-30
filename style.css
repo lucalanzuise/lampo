@@ -115,9 +115,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-l
 #card{flex:1 1 0;min-height:0;background:#fff;color:var(--b);border-radius:34px;padding:22px;display:flex;flex-direction:column;box-shadow:0 14px 34px #0003}
 .half{flex:1 1 0;min-height:0;display:grid;place-items:center;overflow:hidden}
 .half p{font-weight:800;line-height:1.18;letter-spacing:-.015em;text-align:center;text-wrap:balance;max-width:100%}
-#timer{height:min(28vh,230px);flex:none;display:flex;align-items:center;justify-content:center;gap:8px;color:#111113}
+#timer{height:min(17vh,138px);flex:none;display:flex;align-items:center;justify-content:center;gap:8px;color:#111113}
 #timer::before,#timer::after{content:"";flex:1;height:3px;border-radius:3px;background:#e4e4e8}
-#timer span{font-weight:800;font-size:min(25vh,46vw,200px);line-height:1;letter-spacing:-.05em;min-width:1.25em;text-align:center;font-variant-numeric:tabular-nums}
+#timer span{font-weight:800;font-size:min(15vh,27.6vw,120px);line-height:1;letter-spacing:-.05em;min-width:1.25em;text-align:center;font-variant-numeric:tabular-nums}
 /* domanda su 4 lati */
 .side{display:none}.quattro .side{display:grid}
 .quattro#card{display:grid;padding:16px;gap:8px;container-type:size;place-items:center;
@@ -129,7 +129,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-l
 .quattro .left{grid-area:l}.quattro .right{grid-area:r;transform:rotate(180deg)}
 .quattro .side p{max-width:none;max-height:100%}
 .quattro #timer{grid-area:n;height:auto}.quattro #timer::before,.quattro #timer::after{display:none}
-.quattro #timer span{font-size:min(20vh,27vw,150px);min-width:0}
+.quattro #timer span{font-size:min(12vh,16.2vw,90px);min-width:0}
 #timer.hot{color:#e3002b}
 .tick{animation:tick 1s both}
 @keyframes tick{0%{transform:scale(.3);opacity:0}18%{transform:scale(1.12);opacity:1}30%,72%{transform:none;opacity:1}100%{transform:scale(1.35);opacity:0}}
