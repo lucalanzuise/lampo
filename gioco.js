@@ -216,11 +216,25 @@ $('help').onclick = () => $('help-box').showModal();
 const ua = navigator.userAgent;
 const ios = /iPhone|iPad|iPod/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1);
 const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+// iPhone: Apple non permette ai siti di installare, quindi si guida la persona. I passi stanno in alto,
+// così restano visibili quando si apre il menu Condividi; la freccia indica dove si trova.
+function guideIphone() {
+  const up = /CriOS|EdgiOS/.test(ua) || !/iPhone|iPod/.test(ua);
+  const row = (icon, html) => `<li><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i><span>${html}</span></li>`;
+  $('install-now').hidden = true;
+  $('install-box').classList.add('guide');
+  $('how').innerHTML = '<ul>'
+    + row('<path d="M8 9H5v12h14V9h-3M12 15V2M8 6l4-4 4 4"/>', `Tocca <b>Condividi</b> ${up ? 'in alto' : 'in basso'}<small>Non lo vedi? È dentro il menu •••</small>`)
+    + row('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>', 'Scorri e tocca <b>Aggiungi alla schermata Home</b>')
+    + row('<path d="M4 12l5 6L20 6"/>', 'Tocca <b>Aggiungi</b> e apri il gioco dalla Home')
+    + `</ul><p class="tip">Manca “Aggiungi alla schermata Home”? Apri questa pagina in Safari e riprova.</p><div class="arrow${up ? ' up' : ''}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"/></svg></div>`;
+}
 function openInstall() {
   const e = window.installEvent;
-  $('install-now').hidden = !e;
-  $('how').innerHTML = e ? '<p style="margin-bottom:18px">Lo trovi tra le tue app. Funziona anche senza internet.</p>'
-    : ios ? '<ol><li>Tocca <b>Condividi</b> (il quadrato con la freccia in su). Se non lo vedi, è dentro il menu <b>•••</b>.</li><li>Scorri e scegli <b>Aggiungi alla schermata Home</b>.</li><li>Tocca <b>Aggiungi</b>, poi apri il gioco dalla schermata Home.</li></ol>'
+  const auto = e || ios;
+  $('install-now').hidden = !auto;
+  $('install-box').classList.remove('guide');
+  $('how').innerHTML = auto ? '<p style="margin-bottom:18px">Lo trovi tra le tue app. Funziona anche senza internet.</p>'
     : '<ol><li>Apri il menu <b>⋮</b> del browser (meglio Chrome).</li><li>Tocca <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</li><li>Conferma, poi apri il gioco dalla schermata Home.</li></ol>';
   if (!$('install-box').open) $('install-box').showModal();
 }
@@ -238,6 +252,7 @@ if (!installed) {
 }
 else if (firstTime) openIntro();
 $('install-now').onclick = async () => {
+  if (ios) return guideIphone();
   const e = window.installEvent; if (!e) return;
   window.installEvent = null;
   e.prompt();

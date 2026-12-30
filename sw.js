@@ -1,5 +1,5 @@
 // Con internet prende sempre la versione nuova; senza, usa quella salvata.
-const CACHE = 'lampo-4';
+const CACHE = 'lampo-5';
 const FILES = ['./', 'style.css', 'installa.js', 'domande.js', 'gioco.js', 'manifest.webmanifest',
   'fonts/lilita.woff2', 'fonts/inter.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(

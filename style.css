@@ -80,6 +80,19 @@ svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-l
 #pages li svg{width:30px;height:30px;stroke-width:4.5}
 #pages strong{display:block;color:#fff;font-size:19px;font-weight:800}
 #intro-menu.off{visibility:hidden}
+#install-box.guide{margin-top:calc(env(safe-area-inset-top) + 12px);padding:20px 20px 10px}
+#install-box.guide>img{display:none}
+#how ul{list-style:none;padding:0;display:grid;gap:12px;text-align:left}
+#how li{display:flex;align-items:center;gap:14px}
+#how li i{flex:none;width:52px;height:52px;border-radius:15px;background:linear-gradient(#ff7a00,#ff0a3c);color:#fff;display:grid;place-items:center}
+#how li svg{width:28px;height:28px}
+#how small{display:block;color:#55555b;font-size:14px}
+#how .tip{color:#55555b;font-size:14px;margin-top:14px;text-wrap:balance}
+#how .arrow{position:fixed;left:calc(50% - 38px);bottom:calc(env(safe-area-inset-bottom) + 16px);width:76px;height:76px;border-radius:50%;background:#ffc107;color:#161618;display:grid;place-items:center;animation:nod 1s ease-in-out infinite alternate}
+#how .arrow svg{width:44px;height:44px;stroke-width:3}
+#how .arrow.up{display:none}
+@media(max-height:580px){#how .arrow{display:none}}
+@keyframes nod{to{transform:translateY(12px)}}
 #install-box.first::backdrop{background:#161618}
 
 /* partita */
