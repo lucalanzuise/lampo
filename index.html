@@ -27,8 +27,11 @@
   <h1 class="sticker logo" id="logo"></h1>
   <div id="decks" aria-label="Sezioni"></div>
   <div id="dots" class="dots" aria-hidden="true"></div>
+  <div id="options">
   <div id="sides" role="group" aria-label="Da quanti lati si legge la domanda">
     <button data-n="2">2 lati</button><button data-n="4">4 lati</button>
+  </div>
+  <button class="voice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/><path class="on" d="M8.5 9v3M12 8v5M15.5 9v3"/><path class="off" d="M3 3l18 18"/></svg>Voce</button>
   </div>
   <button class="cta" id="start">Inizia partita</button>
   <button class="link" id="install-open" hidden>Installa sul telefono</button>
@@ -36,7 +39,7 @@
 
 <main id="game" class="screen" hidden>
   <header class="bar">
-    <span></span><b id="deck-name"></b>
+    <button class="round clear voice" aria-label="Voce"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/><path class="on" d="M8.5 9v3M12 8v5M15.5 9v3"/><path class="off" d="M3 3l18 18"/></svg></button><b id="deck-name"></b>
     <button class="round clear" id="quit" aria-label="Esci dalla partita">
       <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>
     </button>
@@ -111,6 +114,7 @@
 </dialog>
 
 <script src="domande.js"></script>
+<script src="voci.js"></script>
 <script src="gioco.js"></script>
 </body>
 </html>

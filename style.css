@@ -50,7 +50,12 @@ svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-l
 .dots i{width:8px;height:8px;border-radius:9px;background:#55555b;transition:.25s}
 .dots i.on{width:24px;background:#fff}
 
-#sides{display:grid;grid-template-columns:1fr 1fr;background:#2c2c2f;border-radius:18px;padding:4px;margin-bottom:12px;max-width:260px}
+#sides{display:grid;grid-template-columns:1fr 1fr;background:#2c2c2f;border-radius:18px;padding:4px;flex:1}
+#options{display:flex;gap:10px;margin-bottom:12px;max-width:340px}
+#options .voice{flex:none;min-height:52px;padding:0 16px;border-radius:18px;background:#2c2c2f;color:#c9c9ce;font-weight:700;display:flex;align-items:center;gap:8px}
+#options .voice[aria-pressed=true]{background:#fff;color:#161618}
+#options .voice svg{width:24px;height:24px}
+.voice[aria-pressed=true] .off,.voice[aria-pressed=false] .on{display:none}
 #sides button{min-height:44px;border-radius:14px;color:#c9c9ce;font-weight:700}
 #sides [aria-pressed=true]{background:#fff;color:#161618}
 

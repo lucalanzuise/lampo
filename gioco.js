@@ -48,13 +48,22 @@ pick();
 
 /* ---------- domande a caso, senza ripetizioni finché non finiscono ---------- */
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-let deck, last;
+let deck, last, played = new Set();   // played = domande uscite in questa partita
 function draw() {
   const seen = new Set(store.get('viste.' + deck.id, []));
-  let left = deck.domande.filter(d => !seen.has(d));
-  if (!left.length) { seen.clear(); left = deck.domande.filter(d => d !== last); if (!left.length) left = deck.domande; }
+  // mai una domanda già uscita in questa partita; di preferenza una mai vista nemmeno nelle precedenti
+  let left = deck.domande.filter(d => !seen.has(d) && !played.has(d));
+  if (!left.length) {
+    seen.clear();
+    left = deck.domande.filter(d => !played.has(d));
+  }
+  if (!left.length) {   // uscite tutte in questa partita: si ricomincia il giro
+    played.clear();
+    left = deck.domande.filter(d => d !== last);
+    if (!left.length) left = deck.domande;
+  }
   last = shuffle([...left])[0];
-  seen.add(last);
+  seen.add(last); played.add(last);
   store.set('viste.' + deck.id, [...seen]);
   return last;
 }
@@ -75,6 +84,60 @@ function drawSound() {
 }
 $('sound').onclick = () => { soundOn = !soundOn; store.set('suoni', soundOn); drawSound(); };
 drawSound();
+
+/* ---------- voce: legge la domanda (audio registrato, altrimenti la voce del telefono) ---------- */
+let voiceOn = store.get('voce', true), voice, turnId = 0;
+const VOCI = window.VOCI || {}, buffers = new Map();
+function loadVoice(q) {
+  if (!VOCI[q] || !ac) return Promise.resolve(null);
+  if (!buffers.has(q)) {
+    if (buffers.size > 6) buffers.delete(buffers.keys().next().value);
+    buffers.set(q, fetch('voci/' + VOCI[q] + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).catch(() => { buffers.delete(q); return null; }));
+  }
+  return buffers.get(q);
+}
+function hush() {
+  turnId++;
+  try { voice?.stop(); } catch {}
+  voice = null;
+  window.speechSynthesis?.cancel();
+}
+async function speak(q) {
+  hush();
+  if (!voiceOn) return;
+  const id = turnId, b = await loadVoice(q);
+  if (id !== turnId || !voiceOn || game.hidden || game.dataset.s !== 'play') return;
+  if (b) {
+    voice = ac.createBufferSource(); voice.buffer = b; voice.connect(ac.destination);
+    voice.start(ac.currentTime + .12);
+  } else if (window.speechSynthesis && !paused) {
+    const u = new SpeechSynthesisUtterance(q);
+    u.lang = 'it-IT'; u.rate = 1.15; u.volume = 1;
+    const it = speechSynthesis.getVoices().find(v => /^it/i.test(v.lang)); if (it) u.voice = it;
+    speechSynthesis.speak(u);
+  }
+}
+function setVoice(on) {
+  voiceOn = on; store.set('voce', on);
+  document.querySelectorAll('.voice').forEach(b => b.setAttribute('aria-pressed', on));
+  if (!on) hush();
+}
+document.querySelectorAll('.voice').forEach(b => b.onclick = () => {
+  setVoice(!voiceOn);
+  if (voiceOn && !game.hidden && game.dataset.s === 'play' && !paused) speak(last);
+});
+setVoice(voiceOn);
+// scarica gli audio poco per volta, così la voce funziona anche senza internet
+async function saveVoices() {
+  try {
+    const c = await caches.open('voci-lampo'), names = new Set(Object.values(VOCI).map(n => new URL('voci/' + n + '.mp3', location).href));
+    const have = new Set((await c.keys()).map(r => r.url));
+    for (const u of have) if (!names.has(u)) await c.delete(u);
+    for (const u of names) if (!have.has(u)) { const r = await fetch(u); if (r.ok && !(await c.match(u))) await c.put(u, r); }
+  } catch {}
+}
+if ('caches' in window) setTimeout(saveVoices, 2500);
 
 /* ---------- schermo sempre acceso ---------- */
 let lock;
@@ -103,9 +166,10 @@ function run(seconds, onTick, onEnd) {
   };
   step(); loop = setInterval(step, 50);
 }
-function hold() { if (loop) { left = ends - performance.now(); clearInterval(loop); loop = 0; } }
+function hold() { if (loop) { left = ends - performance.now(); clearInterval(loop); loop = 0; } ac?.suspend?.(); window.speechSynthesis?.pause(); }
 function go() {
   if (paused || document.hidden || game.hidden || !(left > 0)) return;
+  ac?.resume?.(); window.speechSynthesis?.resume();
   ends = performance.now() + left; left = null; loop = setInterval(step, 50);
 }
 function setPaused(p) {
@@ -119,7 +183,9 @@ function start() {
   pick();
   deck = decks[cur];
   if (!deck.domande.length) return;
+  played.clear();
   try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {}
+  try { navigator.audioSession.type = voiceOn ? 'playback' : 'ambient'; } catch {}   // iPhone: la voce si sente anche col tasto silenzioso
   game.style.setProperty('--a', deck.colori[0]); game.style.setProperty('--b', deck.colori[1]);
   $('deck-name').textContent = deck.titolo.join(' ');
   home.hidden = true; game.hidden = false; game.dataset.s = 'count';
@@ -128,18 +194,20 @@ function start() {
   run(3, n => { $('count').textContent = n; replay($('count'), 'tick'); beep(440, .15); buzz(30); }, question);
 }
 function question() {
+  hush(); ac?.resume?.(); window.speechSynthesis?.resume();
   game.dataset.s = 'play';
   const q = draw();
   game.querySelectorAll('.half p').forEach(p => p.textContent = q);
   fit();
   replay($('card'), 'enter');
+  speak(q);
   timer.classList.remove('hot');
   beep(880, .22);
   run(window.SECONDI, n => {
     num.textContent = n; replay(num, 'tick');
     timer.classList.toggle('hot', n <= 5);
     if (n <= 5) beep(620, .08);
-  }, () => { game.dataset.s = 'over'; beep(170, .6, .3, 'sawtooth'); buzz([120, 60, 200]); });
+  }, () => { hush(); game.dataset.s = 'over'; beep(170, .6, .3, 'sawtooth'); buzz([120, 60, 200]); });
 }
 function next() {
   const now = performance.now();
@@ -156,6 +224,7 @@ function fit() {   // un solo carattere per tutti i lati: il più grande che ci 
   }
 }
 function leave() {
+  hush(); ac?.resume?.();
   clearInterval(loop); loop = 0; left = null;
   game.hidden = true; home.hidden = false;
   try { lock?.release(); } catch {}
@@ -169,7 +238,7 @@ addEventListener('resize', () => { if (!game.hidden && game.dataset.s === 'play'
 document.addEventListener('visibilitychange', () => {   // se esci dall'app il tempo si ferma
   if (document.hidden) hold();
   else {
-    awake(); ac?.resume?.();
+    awake(); if (!paused) ac?.resume?.();
     go();
   }
 });
