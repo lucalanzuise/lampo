@@ -46,19 +46,54 @@ svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-l
 .deck .sticker{position:relative;font-size:calc(var(--h)*.088);padding-bottom:calc(var(--h)*.09)}
 .deck .sticker i{font-style:normal;display:block;white-space:nowrap}
 .deck .sticker i+i{color:#ffc107;font-size:1.3em}
-#dots{display:flex;gap:8px;justify-content:center;padding:14px 0 18px}
-#dots i{width:8px;height:8px;border-radius:9px;background:#55555b;transition:.25s}
-#dots i.on{width:24px;background:#fff}
+.dots{display:flex;gap:8px;justify-content:center;padding:14px 0 18px}
+.dots i{width:8px;height:8px;border-radius:9px;background:#55555b;transition:.25s}
+.dots i.on{width:24px;background:#fff}
 
 #sides{display:grid;grid-template-columns:1fr 1fr;background:#2c2c2f;border-radius:18px;padding:4px;margin-bottom:12px;max-width:260px}
 #sides button{min-height:44px;border-radius:14px;color:#c9c9ce;font-weight:700}
 #sides [aria-pressed=true]{background:#fff;color:#161618}
+
+/* anteprima del primo avvio */
+#intro{background:var(--dark);z-index:2}
+#intro-skip{grid-column:2/4;justify-self:end;padding:0 4px}
+#pages{flex:1 1 0;min-height:0;width:100vw;max-width:none;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#pages::-webkit-scrollbar{display:none}
+#pages section{flex:none;width:100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0 24px;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center}
+#pages h2{font:400 clamp(28px,8.4vw,38px)/1.05 Lilita,Inter,sans-serif;margin:16px 0 8px;text-wrap:balance}
+#pages p{color:#d2d2d7;max-width:350px;text-wrap:balance}
+#pages p b{color:#fff}
+.fan,.four{flex:1 1 0;min-height:0;width:100%;container-type:size}
+.fan{position:relative}
+.fan .deck{--h:min(80cqh,360px,72cqw);position:absolute;left:50%;top:50%;margin:calc(var(--h)*-.5) 0 0 calc(var(--h)*-.35)!important;
+  opacity:1;transform-origin:50% 120%;transform:rotate(var(--r));animation:fan .7s .15s cubic-bezier(.2,.9,.3,1.15) backwards}
+@keyframes fan{from{transform:none}}
+.four{max-width:400px;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:14px;padding:6px 2px}
+.four div{min-height:0;background:#fff;color:#ff0a3c;border-radius:24px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;
+  font-weight:800;font-size:clamp(12.5px,min(5cqw,4.6cqh),20px);line-height:1.18;letter-spacing:-.01em;text-wrap:balance}
+.four div:nth-child(4n+1){transform:rotate(-2deg)}.four div:nth-child(4n+2){transform:rotate(1.5deg)}
+.four div:nth-child(4n+3){transform:rotate(1.5deg)}.four div:nth-child(4n){transform:rotate(-2deg)}
+.four b{color:#111113;font-size:min(2em,9cqh);line-height:1}
+#pages ul{list-style:none;padding:0;margin:auto 0;display:grid;gap:22px;text-align:left;max-width:360px}
+#pages li{display:flex;gap:16px;align-items:center;color:#d2d2d7}
+#pages li>b{flex:none;width:62px;height:62px;border-radius:18px;background:linear-gradient(var(--a),var(--b));color:#fff;font-size:26px;font-weight:800;display:grid;place-items:center}
+#pages li svg{width:30px;height:30px;stroke-width:4.5}
+#pages strong{display:block;color:#fff;font-size:19px;font-weight:800}
+#intro-menu.off{visibility:hidden}
+#install-box.first::backdrop{background:#161618}
 
 /* partita */
 #game{background:linear-gradient(var(--a),var(--b));overflow:hidden;gap:14px}
 #game>*{position:relative}
 #game::before{max-width:none;width:auto;position:absolute}
 #game .cta{background:var(--dark)}
+#actions{display:flex;gap:12px}
+#next{flex:1}
+#pause{flex:none;width:68px;height:68px;padding:0;display:grid;place-items:center}
+#pause svg{width:34px;height:34px;stroke-width:4.5}
+#pause .i-play{display:none;fill:currentColor;stroke-width:2.6}
+.paused #pause .i-play{display:inline}.paused #pause .i-pause{display:none}
+.paused #timer .tick{animation:none}
 #card{flex:1 1 0;min-height:0;background:#fff;color:var(--b);border-radius:34px;padding:22px;display:flex;flex-direction:column;box-shadow:0 14px 34px #0003}
 .half{flex:1 1 0;min-height:0;display:grid;place-items:center;overflow:hidden}
 .half p{font-weight:800;line-height:1.18;letter-spacing:-.015em;text-align:center;text-wrap:balance;max-width:100%}
@@ -88,7 +123,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-l
   font-weight:800;font-size:32px;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-shadow:0 16px 40px #0004;animation:pop .4s cubic-bezier(.2,.9,.3,1.3)}
 #big-next svg{width:84px;height:84px}
 @keyframes pop{from{transform:scale(.2);opacity:0}}
-#game[data-s=count] :is(#card,#next),#game[data-s=over] :is(#card,#next){display:none}
+#game[data-s=count] :is(#card,#actions),#game[data-s=over] :is(#card,#actions){display:none}
 #game[data-s=count] #count{display:grid}
 #game[data-s=over] #big-next{display:flex}
 
@@ -101,4 +136,4 @@ dialog .cta{width:100%;color:#fff;--a:#ff7a00;--b:#ff0a3c}
 dialog .link{color:#55555b;margin-top:6px}
 dialog img{border-radius:20px;margin-bottom:10px}
 
-@media(prefers-reduced-motion:reduce){.enter,#big-next{animation:none}.tick{animation-name:fade}@keyframes fade{0%,100%{opacity:0}15%,80%{opacity:1}}}
+@media(prefers-reduced-motion:reduce){.enter,#big-next,.fan .deck{animation:none}.tick{animation-name:fade}@keyframes fade{0%,100%{opacity:0}15%,80%{opacity:1}}}

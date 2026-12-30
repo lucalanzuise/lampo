@@ -8,7 +8,7 @@ const home = $('home'), game = $('game'), timer = $('timer'), num = timer.firstE
 
 /* ---------- sezioni ---------- */
 const decks = window.SEZIONI.map(s => ({ ...s, domande: [...new Set(s.domande.map(d => d.trim()).filter(Boolean))] }));
-decks.unshift({ id: 'tutte', titolo: ['Mischia', 'Tutto'], colori: ['#8b5cff', '#4a28e8'],
+if (decks.length > 1) decks.unshift({ id: 'tutte', titolo: ['Mischia', 'Tutto'], colori: ['#8b5cff', '#4a28e8'],
   domande: [...new Set(decks.flatMap(d => d.domande))] });
 
 const tile = (l, x, r, c) => `<g transform="translate(${x} 118) rotate(${r})"><rect x="-41" y="-118" width="82" height="112" rx="14" fill="#fff" stroke="#0b0b0c" stroke-width="5"/><text y="-42" text-anchor="middle" font-family="Lilita" font-size="66" fill="${c}">${l}</text></g>`;
@@ -20,7 +20,7 @@ decks.forEach((d, i) => {
   const b = document.createElement('button');
   b.className = 'deck';
   b.style.setProperty('--a', d.colori[0]); b.style.setProperty('--b', d.colori[1]);
-  b.innerHTML = art(LETTERS[i % LETTERS.length], d.colori[1]) + '<span class="n"></span><span class="sticker"><i></i><i></i></span>';
+  b.innerHTML = art(d.lettere || LETTERS[i % LETTERS.length], d.colori[1]) + '<span class="n"></span><span class="sticker"><i></i><i></i></span>';
   b.querySelector('.n').textContent = d.domande.length + ' domande';
   b.querySelectorAll('i').forEach((el, k) => { el.textContent = d.titolo[k] ?? ''; if (el.textContent.length > 9) el.style.fontSize = 12 / el.textContent.length + 'em'; });
   b.setAttribute('aria-label', d.titolo.join(' '));
@@ -42,6 +42,7 @@ function pick() {
   $('start').style.setProperty('--b', decks[cur].colori[1]);
   $('start').disabled = !decks[cur].domande.length;
 }
+$('dots').style.visibility = decks.length > 1 ? '' : 'hidden';
 $('decks').addEventListener('scroll', pick, { passive: true });
 pick();
 
@@ -90,9 +91,9 @@ function setSides(n) {
 setSides(sides);
 
 /* ---------- partita ---------- */
-let loop, left, ends, shown, step, lockTap = 0;
+let loop, left, ends, shown, step, paused = false, lockTap = 0;
 function run(seconds, onTick, onEnd) {
-  clearInterval(loop);
+  clearInterval(loop); setPaused(false);
   ends = performance.now() + seconds * 1000; shown = null; left = null;
   step = () => {
     const ms = ends - performance.now();
@@ -101,6 +102,16 @@ function run(seconds, onTick, onEnd) {
     if (n !== shown) { shown = n; onTick(n); }
   };
   step(); loop = setInterval(step, 50);
+}
+function hold() { if (loop) { left = ends - performance.now(); clearInterval(loop); loop = 0; } }
+function go() {
+  if (paused || document.hidden || game.hidden || !(left > 0)) return;
+  ends = performance.now() + left; left = null; loop = setInterval(step, 50);
+}
+function setPaused(p) {
+  paused = p;
+  game.classList.toggle('paused', p);
+  $('pause').setAttribute('aria-label', p ? 'Riprendi' : 'Pausa');
 }
 function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
@@ -151,16 +162,52 @@ function leave() {
 }
 $('start').onclick = start;
 $('next').onclick = $('big-next').onclick = next;
+$('pause').onclick = () => { if (paused) { setPaused(false); go(); } else { hold(); setPaused(true); } };
 $('quit').onclick = () => history.back();
 addEventListener('popstate', leave);
 addEventListener('resize', () => { if (!game.hidden && game.dataset.s === 'play') fit(); if (!home.hidden) pick(); });
 document.addEventListener('visibilitychange', () => {   // se esci dall'app il tempo si ferma
-  if (document.hidden) { if (loop) { left = ends - performance.now(); clearInterval(loop); loop = 0; } }
+  if (document.hidden) hold();
   else {
     awake(); ac?.resume?.();
-    if (left > 0 && !game.hidden) { ends = performance.now() + left; left = null; loop = setInterval(step, 50); }
+    go();
   }
 });
+
+/* ---------- anteprima: 3 pagine, solo al primo avvio ---------- */
+const intro = $('intro'), pages = $('pages');
+$('intro-n').textContent = new Set(decks.flatMap(d => d.domande)).size;
+[-20, -10, 10, 20, 0].forEach(r => {
+  const c = document.createElement('div');
+  c.className = 'deck'; c.innerHTML = cards[0].innerHTML;
+  c.style.cssText = cards[0].style.cssText + `;--r:${r}deg`;
+  c.querySelector('.n').remove();
+  document.querySelector('.fan').append(c);
+});
+window.ANTEPRIMA.forEach(q => {
+  const c = document.createElement('div'), t = document.createElement('span'), n = document.createElement('b');
+  t.textContent = q; n.textContent = window.SECONDI; c.append(t, n);
+  document.querySelector('.four').append(c);
+});
+let page = 0;
+function turn() {
+  page = Math.round(pages.scrollLeft / pages.clientWidth) || 0;
+  [...$('intro-dots').children].forEach((d, i) => d.classList.toggle('on', i === page));
+  const end = page === 2;
+  $('intro-next').textContent = end ? 'Inizia partita' : 'Avanti';
+  $('intro-menu').classList.toggle('off', !end);
+  $('intro-skip').style.visibility = end ? 'hidden' : '';
+}
+pages.addEventListener('scroll', turn, { passive: true });
+function openIntro() { intro.hidden = false; home.inert = true; pages.scrollLeft = 0; turn(); }
+function closeIntro() { store.set('anteprima', true); intro.hidden = true; home.inert = false; }
+$('intro-next').onclick = () => {
+  if (page < 2) pages.scrollTo({ left: (page + 1) * pages.clientWidth, behavior: 'smooth' });
+  else { closeIntro(); start(); }
+};
+$('intro-skip').onclick = $('intro-menu').onclick = closeIntro;
+$('intro-again').onclick = () => { $('help-box').close(); openIntro(); };
+const firstTime = !store.get('anteprima', false);
 
 /* ---------- finestre e installazione ---------- */
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
@@ -173,22 +220,35 @@ function openInstall() {
   const e = window.installEvent;
   $('install-now').hidden = !e;
   $('how').innerHTML = e ? '<p style="margin-bottom:18px">Lo trovi tra le tue app. Funziona anche senza internet.</p>'
-    : ios ? '<ol><li>Tocca <b>Condividi</b> (il quadrato con la freccia in su). Se non lo vedi, è dentro il menu <b>•••</b>.</li><li>Scorri e scegli <b>Aggiungi alla schermata Home</b>.</li><li>Tocca <b>Aggiungi</b>: l’app è installata.</li></ol>'
-    : '<ol><li>Apri il menu <b>⋮</b> del browser (meglio Chrome).</li><li>Tocca <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</li><li>Conferma: l’app è installata.</li></ol>';
+    : ios ? '<ol><li>Tocca <b>Condividi</b> (il quadrato con la freccia in su). Se non lo vedi, è dentro il menu <b>•••</b>.</li><li>Scorri e scegli <b>Aggiungi alla schermata Home</b>.</li><li>Tocca <b>Aggiungi</b>, poi apri il gioco dalla schermata Home.</li></ol>'
+    : '<ol><li>Apri il menu <b>⋮</b> del browser (meglio Chrome).</li><li>Tocca <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</li><li>Conferma, poi apri il gioco dalla schermata Home.</li></ol>';
   if (!$('install-box').open) $('install-box').showModal();
 }
 if (!installed) {
   $('install-open').hidden = false;
   $('install-open').onclick = openInstall;
-  if (ios || /Android/.test(ua)) openInstall();
+  if (ios || /Android/.test(ua)) {   // prima si installa, poi si vede l'anteprima (dentro l'app)
+    if (firstTime) {
+      $('install-box').classList.add('first');
+      $('install-box').addEventListener('close', () => { $('install-box').classList.remove('first'); openIntro(); }, { once: true });
+    }
+    openInstall();
+  } else if (firstTime) openIntro();
   addEventListener('install-ready', () => { if ($('install-box').open) openInstall(); });
 }
+else if (firstTime) openIntro();
 $('install-now').onclick = async () => {
   const e = window.installEvent; if (!e) return;
   window.installEvent = null;
   e.prompt();
   const { outcome } = await e.userChoice;
-  if (outcome === 'accepted') { $('install-box').close(); $('install-open').hidden = true; } else openInstall();
+  if (outcome === 'accepted') {
+    $('install-open').hidden = $('install-now').hidden = true;
+    $('install-title').textContent = 'Fatto!';
+    $('how').innerHTML = '<p style="margin-bottom:18px">Tra qualche secondo trovi <b></b> tra le tue app. Aprilo da lì.</p>';
+    $('how').querySelector('b').textContent = window.NOME_GIOCO;
+    $('install-skip').textContent = 'Continua qui';
+  } else openInstall();
 };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

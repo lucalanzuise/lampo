@@ -26,7 +26,7 @@
   </header>
   <h1 class="sticker logo" id="logo"></h1>
   <div id="decks" aria-label="Sezioni"></div>
-  <div id="dots" aria-hidden="true"></div>
+  <div id="dots" class="dots" aria-hidden="true"></div>
   <div id="sides" role="group" aria-label="Da quanti lati si legge la domanda">
     <button data-n="2">2 lati</button><button data-n="4">4 lati</button>
   </div>
@@ -49,12 +49,45 @@
     <div class="half side left" aria-hidden="true"><p></p></div>
     <div class="half side right" aria-hidden="true"><p></p></div>
   </article>
-  <button class="cta" id="next">Avanti</button>
+  <div id="actions">
+    <button class="cta" id="next">Avanti</button>
+    <button class="cta" id="pause" aria-label="Pausa">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg>
+    </button>
+  </div>
   <button id="big-next" aria-label="Avanti">
     <span class="flip" aria-hidden="true">Avanti</span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
     <span>Avanti</span>
   </button>
+</main>
+
+<main id="intro" class="screen" hidden>
+  <header class="bar"><button class="link" id="intro-skip">Salta</button></header>
+  <div id="pages">
+    <section>
+      <div class="fan" aria-hidden="true"></div>
+      <h2>Un mazzo fatto su di noi</h2>
+      <p><b id="intro-n"></b> domande personalizzate: persone, posti e ricordi del nostro gruppo. Le regole sono quelle di QuickStop.</p>
+    </section>
+    <section>
+      <div class="four"></div>
+      <h2>Le domande sono così</h2>
+      <p>Rispondi con una parola che inizia con una delle tue lettere.</p>
+    </section>
+    <section>
+      <ul>
+        <li><b>1</b><span><strong>Telefono al centro</strong>La domanda si legge da 2 o 4 lati: lo scegli nel menu.</span></li>
+        <li><b>15</b><span><strong>Secondi per rispondere</strong>I primi 3 scartano la carta con quella lettera.</span></li>
+        <li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></b><span><strong>Serve una pausa?</strong>Tocca il quadrato accanto ad Avanti.</span></li>
+      </ul>
+      <h2>Carte distribuite?</h2>
+      <p>Chi finisce le sue per primo vince.</p>
+    </section>
+  </div>
+  <div id="intro-dots" class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  <button class="cta" id="intro-next">Avanti</button>
+  <button class="link" id="intro-menu">Vai al menu</button>
 </main>
 
 <dialog id="help-box">
@@ -66,14 +99,15 @@
     <li>Chi finisce le carte per primo vince.</li>
   </ol>
   <button class="cta" data-close>Ho capito</button>
+  <button class="link" id="intro-again">Rivedi l’anteprima</button>
 </dialog>
 
 <dialog id="install-box">
   <img src="icons/icon-192.png" alt="" width="84" height="84">
-  <h2>Installa il gioco</h2>
+  <h2 id="install-title">Installa il gioco</h2>
   <div id="how"></div>
   <button class="cta" id="install-now" hidden>Installa ora</button>
-  <button class="link" data-close>Gioca senza installare</button>
+  <button class="link" id="install-skip" data-close>Gioca senza installare</button>
 </dialog>
 
 <script src="domande.js"></script>
