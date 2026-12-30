@@ -4,7 +4,7 @@
 //  Se la frase contiene virgolette, scrivile così: \"
 //  Ogni sezione è una carta nella schermata iniziale.
 // ============================================================
-window.NOME_GIOCO = "Lampo";
+window.NOME_GIOCO = "QuickStop";
 window.SECONDI = 15;
 
 // Le 4 carte mostrate nell'anteprima al primo avvio

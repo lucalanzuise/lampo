@@ -27,7 +27,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-l
 /* scritte "adesivo" */
 .sticker{font-family:Lilita,Inter,sans-serif;font-weight:400;text-transform:uppercase;line-height:.95;text-align:center;
   paint-order:stroke fill;-webkit-text-stroke:.2em #0b0b0c;letter-spacing:.01em;transform:rotate(-3deg)}
-.logo{font-size:clamp(52px,17vw,84px);filter:drop-shadow(4px 5px 0 #ffb800);padding:2px 0 10px}
+.logo{font-size:clamp(38px,13.5vw,76px);filter:drop-shadow(4px 5px 0 #ffb800);padding:2px 0 10px}
 
 /* sezioni */
 #decks{flex:1 1 0;min-height:0;width:100vw;max-width:none;display:flex;align-items:center;gap:18px;overflow-x:auto;
